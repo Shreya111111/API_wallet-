@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wallet System Tester</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; }
+    h2 { border-bottom: 2px solid #333; padding-bottom: 6px; }
+    .card { background: #f5f5f5; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+    input { padding: 8px; margin: 4px 0; width: 100%; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { margin-top: 10px; padding: 8px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    pre { background: #222; color: #0f0; padding: 12px; border-radius: 6px; white-space: pre-wrap; min-height: 40px; }
+  </style>
+</head>
+<body>
+
+<h1>Wallet System Tester</h1>
+
+<!-- Credit Wallet -->
+<div class="card">
+  <h2>Credit Wallet (Admin)</h2>
+  <input id="credit-client" placeholder="Client ID" />
+  <input id="credit-amount" placeholder="Amount" type="number" />
+  <button onclick="creditWallet()">Credit</button>
+  <pre id="credit-res"></pre>
+</div>
+
+<!-- Debit Wallet -->
+<div class="card">
+  <h2>Debit Wallet (Admin)</h2>
+  <input id="debit-client" placeholder="Client ID" />
+  <input id="debit-amount" placeholder="Amount" type="number" />
+  <button onclick="debitWallet()">Debit</button>
+  <pre id="debit-res"></pre>
+</div>
+
+<!-- Wallet Balance -->
+<div class="card">
+  <h2>Wallet Balance</h2>
+  <input id="balance-client" placeholder="Client ID" />
+  <button onclick="getBalance()">Get Balance</button>
+  <pre id="balance-res"></pre>
+</div>
+
+<!-- Create Order -->
+<div class="card">
+  <h2>Create Order</h2>
+  <input id="order-client" placeholder="Client ID" />
+  <input id="order-amount" placeholder="Amount" type="number" />
+  <button onclick="createOrder()">Create Order</button>
+  <pre id="order-res"></pre>
+</div>
+
+<!-- Get Order Details -->
+<div class="card">
+  <h2>Get Order Details</h2>
+  <input id="get-order-client" placeholder="Client ID" />
+  <input id="get-order-id" placeholder="Order ID" />
+  <button onclick="getOrder()">Get Order</button>
+  <pre id="get-order-res"></pre>
+</div>
+
+<script>
+  const BASE = window.location.origin;
+
+  async function call(id, url, options) {
+    try {
+      const res = await fetch(url, options);
+      const data = await res.json();
+      document.getElementById(id).textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      document.getElementById(id).textContent = "Error: " + e.message;
+    }
+  }
+
+  function creditWallet() {
+    call("credit-res", `${BASE}/admin/wallet/credit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: document.getElementById("credit-client").value, amount: Number(document.getElementById("credit-amount").value) })
+    });
+  }
+
+  function debitWallet() {
+    call("debit-res", `${BASE}/admin/wallet/debit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: document.getElementById("debit-client").value, amount: Number(document.getElementById("debit-amount").value) })
+    });
+  }
+
+  function getBalance() {
+    call("balance-res", `${BASE}/wallet/balance`, {
+      headers: { "client-id": document.getElementById("balance-client").value }
+    });
+  }
+
+  function createOrder() {
+    call("order-res", `${BASE}/orders`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "client-id": document.getElementById("order-client").value },
+      body: JSON.stringify({ amount: Number(document.getElementById("order-amount").value) })
+    });
+  }
+
+  function getOrder() {
+    call("get-order-res", `${BASE}/orders/${document.getElementById("get-order-id").value}`, {
+      headers: { "client-id": document.getElementById("get-order-client").value }
+    });
+  }
+</script>
+
+</body>
+</html>
